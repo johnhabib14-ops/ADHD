@@ -1,0 +1,17 @@
+{
+  "name": "adhd-assessment",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "test": "pnpm --filter @dcait/core test",
+    "test:core": "pnpm --filter @dcait/core test",
+    "build:core": "pnpm --filter @dcait/core build",
+    "dev:desktop": "pnpm --filter @dcait/desktop dev",
+    "build:desktop": "pnpm --filter @dcait/desktop build",
+    "tauri": "pnpm --filter @dcait/desktop tauri"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "sessions_requested": 1000,
+  "sessions_checked": 1000,
+  "failures": [],
+  "condition_order_vigilance_first": 500,
+  "condition_order_inhibition_first": 500,
+  "reproducibility_checks": 50,
+  "reproducibility_failures": 0,
+  "unique_vigilance_hashes": 1000,
+  "hash_collision_pairs": 0,
+  "hash_collision_rate": 0,
+  "passed": true,
+  "generated_at": "2026-07-30T20:44:45.790Z"
+}

@@ -1,0 +1,34 @@
+{
+  "dPrime": {
+    "hits": 35,
+    "targets": 40,
+    "falseAlarms": 5,
+    "nontargets": 160,
+    "adjustedHitRate": 0.8658536585365854,
+    "adjustedFalseAlarmRate": 0.034161490683229816,
+    "dPrimeApprox": 2.85,
+    "criterionApprox": 0.35
+  },
+  "extremeRates": {
+    "hits": 40,
+    "targets": 40,
+    "falseAlarms": 0,
+    "nontargets": 160,
+    "adjustedHitRate": 0.9878048780487805,
+    "adjustedFalseAlarmRate": 0.003105590062111801
+  },
+  "olsSlope": {
+    "xs": [1, 2, 3, 4],
+    "ys": [300, 320, 340, 360],
+    "slope": 20
+  },
+  "postErrorSlowing": {
+    "afterCommission": [400, 420, 380],
+    "afterSuccess": [350, 360, 340],
+    "pes": 50
+  },
+  "median": {
+    "values": [100, 200, 300, 400, 500],
+    "median": 300
+  }
+}
