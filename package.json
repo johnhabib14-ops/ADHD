@@ -6,7 +6,7 @@
   "scripts": {
     "test": "pnpm --filter @dcait/core test",
     "test:core": "pnpm --filter @dcait/core test",
-    "build": "pnpm --filter @dcait/core build && pnpm --filter @dcait/desktop build",
+    "build": "pnpm --filter @dcait/core build && pnpm --filter @dcait/desktop build && rm -rf dist && cp -R apps/desktop/dist dist",
     "build:core": "pnpm --filter @dcait/core build",
     "dev:desktop": "pnpm --filter @dcait/desktop dev",
     "build:desktop": "pnpm --filter @dcait/desktop build",
