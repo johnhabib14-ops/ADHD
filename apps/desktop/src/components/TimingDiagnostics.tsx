@@ -36,17 +36,17 @@ export function TimingDiagnostics({ onsetErrors, refreshRateHz, longFrameCount =
         </div>
         <div className="stat-tile">
           <span className="stat-tile__label">Median |onset|</span>
-          <span className="stat-tile__value">
+          <span className="stat-tile__value stat-tile__value--md">
             {summary.median_abs_error?.toFixed(1) ?? '—'} ms
           </span>
         </div>
         <div className="stat-tile">
           <span className="stat-tile__label">Within 1 frame</span>
-          <span className="stat-tile__value">{pct(summary.pct_within_one_frame)}</span>
+          <span className="stat-tile__value stat-tile__value--md">{pct(summary.pct_within_one_frame)}</span>
         </div>
         <div className="stat-tile">
           <span className="stat-tile__label">Within 2 frames</span>
-          <span className="stat-tile__value">{pct(summary.pct_within_two_frames)}</span>
+          <span className="stat-tile__value stat-tile__value--md">{pct(summary.pct_within_two_frames)}</span>
         </div>
       </div>
       <ul className="ma-progress-list">

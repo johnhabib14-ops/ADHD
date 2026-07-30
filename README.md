@@ -1,6 +1,8 @@
-# ADHD Assessment — DCAIT-1
+# Attentis
 
-Offline **Dual-Condition Attention and Inhibition Task** (DCAIT-1) research instrument.
+Offline research instrument for sustained attention and response control. Built by Habib Labs.
+
+Protocol code: **DCAIT-1** (Dual-Condition Attention and Inhibition Task) — stamped on exports and validation manifests as `assessment_version`.
 
 - **Primary domain:** sustained attention  
 - **Secondary:** response inhibition  
@@ -58,4 +60,3 @@ VITE_DCAIT_VALIDATION=true VITE_DCAIT_CAMERA_MARKER=true pnpm --filter @dcait/de
 See [`docs/validation/`](docs/validation/) and [`docs/acceptance-v0.1.md`](docs/acceptance-v0.1.md).
 
 Automated tests are **not** psychometric validation.
-

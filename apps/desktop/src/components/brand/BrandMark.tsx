@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@dcait/core';
 import { DcaitLogo } from './DcaitLogo';
 import { HabibLogo } from './HabibLogo';
 
@@ -9,7 +10,7 @@ export interface BrandMarkProps {
 
 export function BrandMark({
   variant = 'hero',
-  productName = 'DCAIT-1',
+  productName = PRODUCT_NAME,
   className = '',
 }: BrandMarkProps) {
   const productLogoSize = variant === 'hero' ? 88 : variant === 'compact' ? 44 : 32;

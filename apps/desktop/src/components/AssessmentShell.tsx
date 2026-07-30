@@ -428,8 +428,8 @@ export function AssessmentShell() {
       <section className="panel panel--hero">
         <BrandMark variant="hero" />
         <p className="hero-tagline">
-          Offline Dual-Condition Attention and Inhibition Task — a focused research instrument for
-          sustained attention and response control.
+          Offline research instrument for sustained attention and response control — two focused
+          conditions, one clear session.
         </p>
         <div className="hero-meta" aria-label="Session highlights">
           <span className="meta-chip">Attention</span>
@@ -533,7 +533,7 @@ export function AssessmentShell() {
             </button>
           )}
         </div>
-        {message && <p className="banner" style={{ marginTop: '1.5rem', width: '100%' }}>{message}</p>}
+        {message && <p className="banner banner--spaced">{message}</p>}
         {showAcceptance && <ManualAcceptanceDashboard onClose={() => setShowAcceptance(false)} />}
       </section>
     );
@@ -620,7 +620,7 @@ export function AssessmentShell() {
       );
     }
     return (
-      <div>
+      <div className="session-stack">
         {message && <p className="banner">{message}</p>}
         <ReportView
           session={session}
@@ -637,7 +637,7 @@ export function AssessmentShell() {
               refreshRateHz={session.display_refresh_rate}
               longFrameCount={sessionEvents.filter((e) => e.long_frame === true).length}
             />
-            <div className="row">
+            <div className="session-stack__actions">
               <button type="button" onClick={() => setShowInspector(true)}>
                 Inspect raw trials
               </button>
@@ -675,8 +675,16 @@ export function AssessmentShell() {
 
   return (
     <section className="panel">
-      <BrandMark variant="compact" />
-      <p style={{ marginTop: '1.25rem' }}>Preparing session… ({state})</p>
+      <div className="panel-header">
+        <div>
+          <span className="panel-kicker">Please wait</span>
+          <h1>Preparing session</h1>
+          <p className="lead panel-loading">
+            {validation ? `Loading state: ${state}` : 'Getting the next step ready…'}
+          </p>
+        </div>
+        <BrandMark variant="compact" />
+      </div>
     </section>
   );
 }

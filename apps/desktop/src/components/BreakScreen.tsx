@@ -30,14 +30,14 @@ export function BreakScreen({ onDone }: Props) {
 
   return (
     <section className="panel break-panel">
-      <BrandMark variant="compact" />
-      <span className="panel-kicker" style={{ marginTop: '1.5rem' }}>
-        Mid-session pause
-      </span>
-      <h1>Short break</h1>
-      <p className="lead" style={{ marginInline: 'auto' }}>
-        Rest your eyes. The next condition begins automatically.
-      </p>
+      <div className="panel-header">
+        <div>
+          <span className="panel-kicker">Mid-session pause</span>
+          <h1>Short break</h1>
+          <p className="lead">Rest your eyes. The next condition begins automatically.</p>
+        </div>
+        <BrandMark variant="compact" />
+      </div>
 
       <div className="break-timer" aria-live="polite" aria-atomic="true">
         <svg viewBox="0 0 100 100" aria-hidden>

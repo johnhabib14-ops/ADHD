@@ -5,13 +5,13 @@ export interface DcaitLogoProps {
 }
 
 /**
- * DCAIT-1 product mark — diamond target + dual attention arcs.
+ * Attentis product mark — diamond target + dual attention arcs.
  * Distinct from the Habib Labs company HL mark.
  */
 export function DcaitLogo({
   size = 72,
   className = '',
-  'aria-label': ariaLabel = 'DCAIT-1',
+  'aria-label': ariaLabel = 'Attentis',
 }: DcaitLogoProps) {
   return (
     <svg

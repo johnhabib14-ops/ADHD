@@ -1,3 +1,7 @@
+/** User-facing product name. Protocol code remains ASSESSMENT_VERSION. */
+export const PRODUCT_NAME = 'Attentis';
+
+/** Instrument / protocol code stamped on exports and validation manifests. */
 export const ASSESSMENT_VERSION = 'DCAIT-1';
 export const TASK_VERSION = '0.1.0';
 export const GENERATOR_VERSION = '0.1.0';

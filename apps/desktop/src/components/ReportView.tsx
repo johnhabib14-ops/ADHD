@@ -1,4 +1,5 @@
 import type { SessionScoreSummary, SessionMeta, TrialRecord, ScoringAudit } from '@dcait/core';
+import { PRODUCT_NAME } from '@dcait/core';
 import { BrandMark } from './brand/BrandMark';
 
 interface Props {
@@ -25,7 +26,7 @@ export function ReportView({ session, scores, audit, onExport }: Props) {
       <div className="report-header">
         <div>
           <span className="panel-kicker">Session complete</span>
-          <h1>DCAIT-1 Session Report</h1>
+          <h1>{PRODUCT_NAME} Session Report</h1>
         </div>
         <BrandMark variant="compact" />
       </div>
@@ -46,13 +47,13 @@ export function ReportView({ session, scores, audit, onExport }: Props) {
         </div>
         <div className="score-tile">
           <span className="score-tile__label">Technical valid</span>
-          <span className="score-tile__value" style={{ fontSize: '1.4rem' }}>
+          <span className="score-tile__value score-tile__value--md">
             {scores.validity.technicalValid ? 'Yes' : 'No'}
           </span>
         </div>
         <div className="score-tile">
           <span className="score-tile__label">Completion</span>
-          <span className="score-tile__value" style={{ fontSize: '1.15rem' }}>
+          <span className="score-tile__value score-tile__value--sm">
             {session.completion_status}
           </span>
         </div>

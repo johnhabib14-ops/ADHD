@@ -55,9 +55,7 @@ export function DeviceCheck({ refreshRate, os, onReady, onEstimate }: Props) {
         </div>
         <div className="stat-tile">
           <span className="stat-tile__label">Operating system</span>
-          <span className="stat-tile__value" style={{ fontSize: '1.15rem' }}>
-            {os}
-          </span>
+          <span className="stat-tile__value stat-tile__value--sm">{os}</span>
         </div>
       </div>
 

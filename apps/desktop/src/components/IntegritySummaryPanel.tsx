@@ -35,7 +35,7 @@ export function IntegritySummaryPanel({ integrity }: Props) {
         </div>
         <div className="stat-tile">
           <span className="stat-tile__label">Seed rebuild</span>
-          <span className="stat-tile__value">
+          <span className="stat-tile__value stat-tile__value--sm">
             {integrity.seed_reconstruction_ok ? 'OK' : 'FAIL'}
           </span>
         </div>

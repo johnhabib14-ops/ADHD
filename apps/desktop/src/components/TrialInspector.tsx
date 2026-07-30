@@ -50,9 +50,12 @@ export function TrialInspector({ trials, events = [], refreshRateHz, onClose }: 
 
   return (
     <section className="panel inspector">
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <h2>Raw trial inspection</h2>
-        <button type="button" onClick={onClose}>
+      <div className="panel-header">
+        <div>
+          <span className="panel-kicker">Engineering</span>
+          <h2>Raw trial inspection</h2>
+        </div>
+        <button type="button" className="btn--secondary" onClick={onClose}>
           Close
         </button>
       </div>
