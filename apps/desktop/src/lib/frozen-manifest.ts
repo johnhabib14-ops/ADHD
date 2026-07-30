@@ -10,5 +10,5 @@ export const FROZEN_BUILD_MANIFEST: FrozenManifest = {
   validity_rules_version: '0.1.0',
   report_version: '0.1.0',
   database_schema_version: '0.1.0',
-  git_commit: undefined,
+  git_commit: 'c9768e13c610bbc525ef4be18c639b2ae159d08f',
 };
