@@ -17,7 +17,6 @@ import {
   generateConditionTrials,
   generatePracticeTrials,
   reconcileExports,
-  resolveResumeState,
   scoreSessionWithAudit,
   buildIntegritySummary,
   toCsv,
@@ -84,10 +83,10 @@ export function AssessmentShell() {
   const [sessionEvents, setSessionEvents] = useState<Array<Record<string, unknown>>>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [instructionCondition, setInstructionCondition] = useState<Condition | null>(null);
-  const [startBlockNumber, setStartBlockNumber] = useState<number | undefined>(undefined);
   const [showInspector, setShowInspector] = useState(false);
   const [showAcceptance, setShowAcceptance] = useState(false);
   const [buildLabel, setBuildLabel] = useState('validation build');
+  const [demoMode, setDemoMode] = useState(false);
   const validation = validationModeEnabled();
 
   useEffect(() => {
@@ -100,7 +99,7 @@ export function AssessmentShell() {
   }, [validation]);
 
   const { refreshRate, estimateRefreshRate } = useHighResTimer();
-  const { enter, exitCount } = useFullscreen();
+  const { enter, exit, exitCount } = useFullscreen();
   const lockActive = isPracticeState(state) || isActiveState(state);
   useKeyboardLock(lockActive);
   const { focusStatus } = useFocusMonitor(lockActive);
@@ -177,6 +176,78 @@ export function AssessmentShell() {
     setSession(meta);
     setState('device_check');
   }, [estimateRefreshRate, refreshRate]);
+
+  const resetToHome = useCallback(async (homeMessage: string | null = null) => {
+    await exit();
+    setDemoMode(false);
+    setSession(null);
+    setAllTrials([]);
+    setScores(null);
+    setAudit(null);
+    setIntegrity(null);
+    setSessionEvents([]);
+    setInstructionCondition(null);
+    setShowInspector(false);
+    setShowAcceptance(false);
+    setMessage(homeMessage);
+    setState('not_started');
+  }, [exit]);
+
+  const beginDemo = useCallback(async () => {
+    const device = await api.getDeviceInformation();
+    const seq = await api.getNextSessionSequence();
+    const order: ConditionOrder = 'vigilance_first';
+    const seed = (Date.now() ^ (Math.floor(Math.random() * 1e9) >>> 0)) >>> 0;
+    const hz = refreshRate ?? (await estimateRefreshRate());
+    const row = await api.createSession({
+      participant_id: 'DEMO',
+      assessment_version: ASSESSMENT_VERSION,
+      task_version: TASK_VERSION,
+      condition_order: order,
+      random_seed: seed,
+      critical_stimulus_id: DEFAULT_CRITICAL_STIMULUS_ID,
+      session_sequence: seq,
+      display_refresh_rate: hz,
+      operating_system: device.operating_system,
+      device_information: device.device_information,
+      keyboard_information: 'Space',
+    });
+    const meta: SessionMeta = {
+      session_id: row.session_id,
+      participant_id: row.participant_id,
+      assessment_version: row.assessment_version,
+      task_version: row.task_version,
+      generator_version: GENERATOR_VERSION,
+      scoring_version: SCORING_VERSION,
+      validity_rules_version: VALIDITY_RULES_VERSION,
+      report_version: REPORT_VERSION,
+      database_schema_version: DATABASE_SCHEMA_VERSION,
+      condition_order: order,
+      random_seed: row.random_seed,
+      critical_stimulus_id: row.critical_stimulus_id,
+      state: 'instructions',
+      technical_valid: true,
+      completion_status: 'incomplete',
+      practice_attempts_vigilance: 0,
+      practice_attempts_inhibition: 0,
+      instruction_comprehension_flag: false,
+      display_refresh_rate: row.display_refresh_rate,
+      operating_system: row.operating_system,
+      device_information: row.device_information,
+      keyboard_information: row.keyboard_information,
+      session_timestamp: row.created_at,
+      session_sequence: row.session_sequence,
+    };
+    setDemoMode(true);
+    setSession(meta);
+    setAllTrials([]);
+    setSessionEvents([]);
+    setMessage(null);
+    setInstructionCondition(firstCondition(order));
+    await enter();
+    await api.updateSessionState({ session_id: row.session_id, new_state: 'instructions' });
+    setState('instructions');
+  }, [enter, estimateRefreshRate, refreshRate]);
 
   const goInstructions = useCallback(async () => {
     if (!session) return;
@@ -258,10 +329,22 @@ export function AssessmentShell() {
       if (!session) return;
       const condition = conditionFromState(state);
       if (!condition) return;
-      const passed = evaluatePractice(trials);
       const attemptsKey =
         condition === 'vigilance' ? 'practice_attempts_vigilance' : 'practice_attempts_inhibition';
       const attempts = (session[attemptsKey] ?? 0) + 1;
+
+      if (demoMode) {
+        await api.updateSessionState({
+          session_id: session.session_id,
+          new_state: 'aborted',
+          completion_status: 'aborted',
+          [attemptsKey]: attempts,
+        });
+        await resetToHome('Demo complete — practice only. Start a full session when ready.');
+        return;
+      }
+
+      const passed = evaluatePractice(trials);
       const updated = { ...session, [attemptsKey]: attempts };
       setSession(updated);
       setAllTrials((prev) => [...prev, ...trials]);
@@ -308,7 +391,7 @@ export function AssessmentShell() {
       setState('instructions');
       setInstructionCondition(condition);
     },
-    [session, state],
+    [demoMode, resetToHome, session, state],
   );
 
   const onActiveComplete = useCallback(
@@ -319,7 +402,6 @@ export function AssessmentShell() {
       const merged = [...allTrials, ...trials];
       setAllTrials(merged);
       setSessionEvents((prev) => [...prev, ...events]);
-      setStartBlockNumber(undefined);
       const next = nextAfterConditionComplete(session.condition_order, condition);
       if (next === 'break') {
         setState('break');
@@ -425,119 +507,58 @@ export function AssessmentShell() {
 
   if (state === 'not_started') {
     return (
-      <section className="panel panel--hero">
-        <BrandMark variant="hero" />
-        <p className="hero-tagline">
-          Offline research instrument for sustained attention and response control — two focused
-          conditions, one clear session.
-        </p>
-        <div className="hero-meta" aria-label="Session highlights">
-          <span className="meta-chip">Attention</span>
-          <span className="meta-chip">Inhibition</span>
-          <span className="meta-chip">Offline</span>
-          <span className="meta-chip">Pilot v0.1</span>
-        </div>
-        {validation && (
-          <div
-            className={`banner validation-banner${buildLabel.includes('DIRTY') ? ' validation-banner--dirty' : ''}`}
-          >
-            <div>{buildLabel}</div>
-            <div className="validation-stamps">
-              assessment {ASSESSMENT_VERSION} · task {TASK_VERSION} · generator{' '}
-              {GENERATOR_VERSION} · scoring {SCORING_VERSION} · validity{' '}
-              {VALIDITY_RULES_VERSION} · report {REPORT_VERSION} · db{' '}
-              {DATABASE_SCHEMA_VERSION}
-            </div>
-            <div className="validation-stamps">
-              Administrator tooling only — do not use a dirty tree for formal acceptance.
-            </div>
-          </div>
-        )}
-        <div className="row row--center">
-          <button type="button" className="btn--large" onClick={() => void beginSession()}>
-            Start new session
-          </button>
-          <button
-            type="button"
-            className="btn--secondary"
-            onClick={() => {
-              void (async () => {
-                const incomplete = await api.listIncompleteSessions();
-                if (!incomplete.length) {
-                  setMessage('No incomplete sessions found.');
-                  return;
-                }
-                const loaded = await api.loadSession(incomplete[0].session_id);
-                const row = loaded.session;
-                const completedBlocks = (loaded.completed_blocks ?? []).map(([condition, block_number]) => ({
-                  condition,
-                  block_number,
-                }));
-                const integrityCheck = await api.reconcileSessionIntegrity(row.session_id);
-                if (integrityCheck && integrityCheck.ok === false) {
-                  setMessage(`Session integrity failed: ${integrityCheck.detail ?? 'corrupt'}`);
-                  return;
-                }
-                const meta: SessionMeta = {
-                  session_id: row.session_id,
-                  participant_id: row.participant_id,
-                  assessment_version: row.assessment_version,
-                  task_version: row.task_version,
-                  generator_version: GENERATOR_VERSION,
-                  scoring_version: SCORING_VERSION,
-                  validity_rules_version: VALIDITY_RULES_VERSION,
-                  report_version: REPORT_VERSION,
-                  database_schema_version: DATABASE_SCHEMA_VERSION,
-                  condition_order: row.condition_order as ConditionOrder,
-                  random_seed: row.random_seed,
-                  critical_stimulus_id: row.critical_stimulus_id,
-                  state: row.state as SessionState,
-                  technical_valid: row.technical_valid === 1,
-                  completion_status: row.completion_status as SessionMeta['completion_status'],
-                  practice_attempts_vigilance: row.practice_attempts_vigilance,
-                  practice_attempts_inhibition: row.practice_attempts_inhibition,
-                  instruction_comprehension_flag: row.instruction_comprehension_flag === 1,
-                  display_refresh_rate: row.display_refresh_rate,
-                  operating_system: row.operating_system,
-                  device_information: row.device_information,
-                  keyboard_information: row.keyboard_information,
-                  session_timestamp: row.created_at,
-                  session_sequence: row.session_sequence,
-                };
-                const plan = resolveResumeState({
-                  savedState: row.state as SessionState,
-                  completionStatus: row.completion_status,
-                  conditionOrder: row.condition_order as ConditionOrder,
-                  completedBlocks,
-                });
-                if (!plan.resumable) {
-                  setMessage(plan.reason);
-                  return;
-                }
-                setSession(meta);
-                setAllTrials((loaded.trials as TrialRecord[]) ?? []);
-                setInstructionCondition(plan.instructionCondition);
-                setStartBlockNumber(plan.nextBlockInCondition ?? undefined);
-                setState(plan.nextState);
-                setMessage(
-                  `Resumed ${row.session_id.slice(0, 8)}… — ${plan.reason} (${completedBlocks.length} blocks checkpointed)`,
-                );
-              })();
-            }}
-          >
-            Resume last incomplete
-          </button>
+      <>
+        <button
+          type="button"
+          className="demo-side-btn"
+          onClick={() => void beginDemo()}
+          aria-label="Start demo practice tour"
+        >
+          Demo
+        </button>
+        <section className="panel panel--hero">
+          <BrandMark variant="hero" />
+          <p className="hero-tagline">
+            An offline instrument for sustained attention and response control.
+          </p>
           {validation && (
-            <button type="button" className="btn--ghost" onClick={() => setShowAcceptance(true)}>
-              Manual acceptance
-            </button>
+            <div
+              className={`banner validation-banner${buildLabel.includes('DIRTY') ? ' validation-banner--dirty' : ''}`}
+            >
+              <div>{buildLabel}</div>
+              <div className="validation-stamps">
+                assessment {ASSESSMENT_VERSION} · task {TASK_VERSION} · generator{' '}
+                {GENERATOR_VERSION} · scoring {SCORING_VERSION} · validity{' '}
+                {VALIDITY_RULES_VERSION} · report {REPORT_VERSION} · db{' '}
+                {DATABASE_SCHEMA_VERSION}
+              </div>
+              <div className="validation-stamps">
+                Administrator tooling only — do not use a dirty tree for formal acceptance.
+              </div>
+            </div>
           )}
-        </div>
-        {message && <p className="banner banner--spaced">{message}</p>}
-        {showAcceptance && <ManualAcceptanceDashboard onClose={() => setShowAcceptance(false)} />}
-      </section>
+          <div className="hero-actions">
+            <button type="button" className="btn--large" onClick={() => void beginSession()}>
+              Start new session
+            </button>
+            {validation && (
+              <button type="button" className="btn--ghost" onClick={() => setShowAcceptance(true)}>
+                Manual acceptance
+              </button>
+            )}
+          </div>
+          {message && <p className="banner banner--spaced">{message}</p>}
+          {showAcceptance && <ManualAcceptanceDashboard onClose={() => setShowAcceptance(false)} />}
+        </section>
+      </>
     );
   }
+
+  const demoBanner = demoMode ? (
+    <p className="banner demo-banner" role="status">
+      Demo — practice only
+    </p>
+  ) : null;
 
   if (state === 'device_check') {
     return (
@@ -552,11 +573,14 @@ export function AssessmentShell() {
 
   if (state === 'instructions' && instructionCondition) {
     return (
-      <Instructions
-        condition={instructionCondition}
-        criticalStimulusId={session?.critical_stimulus_id ?? DEFAULT_CRITICAL_STIMULUS_ID}
-        onContinue={() => void startPractice()}
-      />
+      <>
+        {demoBanner}
+        <Instructions
+          condition={instructionCondition}
+          criticalStimulusId={session?.critical_stimulus_id ?? DEFAULT_CRITICAL_STIMULUS_ID}
+          onContinue={() => void startPractice()}
+        />
+      </>
     );
   }
 
@@ -577,9 +601,10 @@ export function AssessmentShell() {
 
     return (
       <div className="runner-wrap">
+        {demoBanner}
         {message && <p className="banner">{message}</p>}
         <TrialRunner
-          key={`${state}-${session[condition === 'vigilance' ? 'practice_attempts_vigilance' : 'practice_attempts_inhibition']}-${startBlockNumber ?? 0}`}
+          key={`${state}-${session[condition === 'vigilance' ? 'practice_attempts_vigilance' : 'practice_attempts_inhibition']}`}
           plans={currentPlans}
           condition={condition}
           conditionOrder={session.condition_order}
@@ -592,7 +617,6 @@ export function AssessmentShell() {
           operatingSystem={session.operating_system}
           deviceInformation={session.device_information}
           sessionTimestamp={session.session_timestamp}
-          startBlockNumber={!isPractice ? startBlockNumber : undefined}
           onTrialComplete={(_trial, events) => {
             setSessionEvents((prev) => [...prev, ...events]);
           }}
