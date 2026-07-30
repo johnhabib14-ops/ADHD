@@ -1,6 +1,6 @@
 {
+  "framework": "vite",
   "installCommand": "pnpm install",
-  "buildCommand": "pnpm run build",
-  "outputDirectory": "apps/desktop/dist",
-  "framework": null
+  "buildCommand": "pnpm run build && rm -rf dist && cp -R apps/desktop/dist dist",
+  "outputDirectory": "dist"
 }
