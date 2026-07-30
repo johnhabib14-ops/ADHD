@@ -438,7 +438,9 @@ export function AssessmentShell() {
           <span className="meta-chip">Pilot v0.1</span>
         </div>
         {validation && (
-          <div className="banner validation-banner" style={{ width: '100%', textAlign: 'left' }}>
+          <div
+            className={`banner validation-banner${buildLabel.includes('DIRTY') ? ' validation-banner--dirty' : ''}`}
+          >
             <div>{buildLabel}</div>
             <div className="validation-stamps">
               assessment {ASSESSMENT_VERSION} · task {TASK_VERSION} · generator{' '}
@@ -643,7 +645,12 @@ export function AssessmentShell() {
                 Manual acceptance
               </button>
             </div>
-            {showAcceptance && <ManualAcceptanceDashboard onClose={() => setShowAcceptance(false)} />}
+            {showAcceptance && (
+              <ManualAcceptanceDashboard
+                onClose={() => setShowAcceptance(false)}
+                lastIntegrityHardFailure={integrity?.hard_failure === true}
+              />
+            )}
           </>
         )}
       </div>

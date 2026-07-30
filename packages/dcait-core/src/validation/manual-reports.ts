@@ -89,13 +89,21 @@ export function buildManualReportBundle(options: {
 }
 
 export function reportBundleToMarkdown(bundle: ManualReportBundle): string {
+  const categories = (bundle.manual_acceptance_report.categories ?? []) as Array<{
+    id: string;
+    label: string;
+    minRuns: number;
+    completedRuns: number;
+    satisfied: boolean;
+  }>;
   const lines = [
     '# DCAIT-1 Manual Acceptance Report',
     '',
     `Generated: ${bundle.generated_at}`,
     `Overall status: **${bundle.overall_status}**`,
-    `Git commit: ${bundle.build.git_commit}`,
+    `Git commit: \`${bundle.build.git_commit}\``,
     `Dirty: ${bundle.build.git_dirty}`,
+    `On frozen tag: ${bundle.build.on_frozen_tag}`,
     '',
     '## Pilot readiness',
     '',
@@ -103,10 +111,35 @@ export function reportBundleToMarkdown(bundle: ManualReportBundle): string {
     JSON.stringify(bundle.pilot_readiness_decision, null, 2),
     '```',
     '',
+    '## Hardware matrix',
+    '',
+    ...categories.map(
+      (c) =>
+        `- ${c.satisfied ? '[x]' : '[ ]'} ${c.label}: ${c.completedRuns}/${c.minRuns}`,
+    ),
+    '',
+    `Runs logged: ${Array.isArray(bundle.hardware_matrix_report.runs) ? bundle.hardware_matrix_report.runs.length : 0}`,
+    '',
+    '## Camera review',
+    '',
+    `Segments: ${bundle.camera_review_log.length}`,
+    '',
+    '## Usability pilot',
+    '',
+    `N: ${bundle.usability_pilot_summary.n}`,
+    '',
+    '## Issue register',
+    '',
+    ...bundle.issue_register.map(
+      (i) =>
+        `- [${i.status}] ${i.severity}/${i.type}: ${i.title}${i.description ? ` — ${i.description}` : ''}`,
+    ),
+    bundle.issue_register.length === 0 ? '- (none)' : '',
+    '',
     '## Disclaimer',
     '',
     'Engineering and manual administration checks only. Not psychometric validation. Not ADHD diagnosis.',
     '',
   ];
-  return lines.join('\n');
+  return lines.filter((line, i, arr) => !(line === '' && arr[i - 1] === '')).join('\n');
 }

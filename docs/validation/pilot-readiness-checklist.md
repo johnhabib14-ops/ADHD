@@ -9,7 +9,8 @@ Only after CI green **and** manual items pass:
 - [ ] Generator ×1000 report passed (`docs/validation/reports/generator-1000.json`)
 - [ ] Golden scoring fixtures green
 - [ ] Export reconciliation green on a real Tauri export
-- [ ] Interrupt/recovery matrix passed in AcceptanceRunner
+- [ ] Interrupt/recovery matrix passed in Manual acceptance dashboard
 - [ ] Usability debriefs (5–8 people) acceptable
+- [ ] Manual acceptance overall status Passed (administrator-entered; not auto-claimed)
 - [ ] Scoring model freeze signed; set `RELEASE_LOCKED=true` before class data collection
 - [ ] Then plan **v0.2 Pilot Readiness** (consent, demographics, batch tools) — not new cognitive modules

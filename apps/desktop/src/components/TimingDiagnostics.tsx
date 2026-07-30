@@ -12,19 +12,57 @@ export function TimingDiagnostics({ onsetErrors, refreshRateHz, longFrameCount =
     onsetTimingErrors: onsetErrors,
     longFrameCount,
   });
+  const engFail =
+    summary.engineering_pass_95_one_frame === false ||
+    summary.engineering_pass_99_two_frames === false;
 
   return (
-    <section className="panel">
-      <h2>Timing diagnostics (software timestamps only)</h2>
+    <section className="panel" aria-label="Timing diagnostics">
+      <span className="panel-kicker">Software timestamps only</span>
+      <h2>Timing diagnostics</h2>
       <p className="disclaimer">{summary.disclaimer}</p>
-      <ul>
-        <li>Refresh rate: {summary.refresh_rate_hz ?? '—'} Hz (frame ≈ {summary.frame_ms?.toFixed(2) ?? '—'} ms)</li>
-        <li>Trials with onset error: {summary.trial_count}</li>
-        <li>Median \|onset error\|: {summary.median_abs_error?.toFixed(2) ?? '—'} ms</li>
-        <li>MAD: {summary.mad_abs_error?.toFixed(2) ?? '—'} ms</li>
-        <li>P95 / P99 / max: {summary.p95_abs_error?.toFixed(2) ?? '—'} / {summary.p99_abs_error?.toFixed(2) ?? '—'} / {summary.max_abs_error?.toFixed(2) ?? '—'} ms</li>
-        <li>Within 1 frame: {pct(summary.pct_within_one_frame)} (pass≥95%: {yn(summary.engineering_pass_95_one_frame)})</li>
-        <li>Within 2 frames: {pct(summary.pct_within_two_frames)} (pass≥99%: {yn(summary.engineering_pass_99_two_frames)})</li>
+      {engFail && (
+        <p className="banner" role="status">
+          Engineering timing targets missed on this run — record a hardware/timing issue if
+          reproducible on the class laptop.
+        </p>
+      )}
+      <div className="ma-stat-row">
+        <div className="stat-tile">
+          <span className="stat-tile__label">Refresh</span>
+          <span className="stat-tile__value">
+            {summary.refresh_rate_hz ?? '—'} Hz
+          </span>
+        </div>
+        <div className="stat-tile">
+          <span className="stat-tile__label">Median |onset|</span>
+          <span className="stat-tile__value">
+            {summary.median_abs_error?.toFixed(1) ?? '—'} ms
+          </span>
+        </div>
+        <div className="stat-tile">
+          <span className="stat-tile__label">Within 1 frame</span>
+          <span className="stat-tile__value">{pct(summary.pct_within_one_frame)}</span>
+        </div>
+        <div className="stat-tile">
+          <span className="stat-tile__label">Within 2 frames</span>
+          <span className="stat-tile__value">{pct(summary.pct_within_two_frames)}</span>
+        </div>
+      </div>
+      <ul className="ma-progress-list">
+        <li>
+          Frame budget ≈ {summary.frame_ms?.toFixed(2) ?? '—'} ms · trials with onset error:{' '}
+          {summary.trial_count}
+        </li>
+        <li>
+          MAD {summary.mad_abs_error?.toFixed(2) ?? '—'} · P95 {summary.p95_abs_error?.toFixed(2) ?? '—'} ·
+          P99 {summary.p99_abs_error?.toFixed(2) ?? '—'} · max{' '}
+          {summary.max_abs_error?.toFixed(2) ?? '—'} ms
+        </li>
+        <li>
+          ≥95% within 1 frame: {yn(summary.engineering_pass_95_one_frame)} · ≥99% within 2 frames:{' '}
+          {yn(summary.engineering_pass_99_two_frames)}
+        </li>
         <li>Long-frame events: {summary.long_frame_count}</li>
       </ul>
     </section>

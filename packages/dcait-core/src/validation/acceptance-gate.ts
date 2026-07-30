@@ -51,6 +51,7 @@ export interface ManualIssue {
   severity: IssueSeverity;
   type: IssueType;
   title: string;
+  description?: string;
   reproducible: boolean;
   status: 'open' | 'resolved';
   session_id?: string;

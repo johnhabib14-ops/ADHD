@@ -1,3 +1,4 @@
+import { DcaitLogo } from './DcaitLogo';
 import { HabibLogo } from './HabibLogo';
 
 export interface BrandMarkProps {
@@ -11,18 +12,22 @@ export function BrandMark({
   productName = 'DCAIT-1',
   className = '',
 }: BrandMarkProps) {
-  const logoSize = variant === 'hero' ? 72 : variant === 'compact' ? 40 : 28;
+  const productLogoSize = variant === 'hero' ? 88 : variant === 'compact' ? 44 : 32;
+  const companyLogoSize = variant === 'hero' ? 28 : 22;
 
   return (
     <div className={`brand-mark brand-mark--${variant} ${className}`.trim()}>
-      <HabibLogo size={logoSize} />
+      <DcaitLogo size={productLogoSize} />
       <div className="brand-mark__text">
         {variant !== 'footer' && (
           <span className="brand-mark__product">{productName}</span>
         )}
-        <span className="brand-mark__byline">
-          {variant === 'footer' ? 'Created by Habib Labs' : 'by Habib Labs'}
-        </span>
+        <div className="brand-mark__company">
+          <HabibLogo size={companyLogoSize} />
+          <span className="brand-mark__byline">
+            {variant === 'footer' ? 'Created by Habib Labs' : 'by Habib Labs'}
+          </span>
+        </div>
       </div>
     </div>
   );
