@@ -659,8 +659,8 @@ button.btn--large {
 }
 
 .stimulus-frame {
-  width: 120px;
-  height: 120px;
+  width: 180px;
+  height: 180px;
   display: grid;
   place-items: center;
   border-radius: var(--radius-md);
@@ -770,8 +770,8 @@ button.btn--large {
 }
 
 .stimulus-stage {
-  width: 160px;
-  height: 160px;
+  width: 280px;
+  height: 280px;
   display: grid;
   place-items: center;
 }

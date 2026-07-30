@@ -340,5 +340,5 @@ function svgMarkup(shape: string, feature: string): string {
     feature === 'dot'
       ? `<circle cx="50" cy="50" r="6" fill="#111" />`
       : `<line x1="50" y1="32" x2="50" y2="68" stroke="#111" stroke-width="${stroke}" />`;
-  return `<svg width="140" height="140" viewBox="0 0 100 100">${shapeEl}${feat}</svg>`;
+  return `<svg width="240" height="240" viewBox="0 0 100 100">${shapeEl}${feat}</svg>`;
 }

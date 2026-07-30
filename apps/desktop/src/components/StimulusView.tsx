@@ -7,7 +7,7 @@ interface Props {
   size?: number;
 }
 
-export function StimulusView({ shape, feature, visible, size = 120 }: Props) {
+export function StimulusView({ shape, feature, visible, size = 200 }: Props) {
   if (!visible) {
     return <div style={{ width: size, height: size }} aria-hidden />;
   }

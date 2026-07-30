@@ -36,7 +36,7 @@ export function Instructions({ condition, criticalStimulusId, onContinue }: Prop
               shape={critical.shape}
               feature={critical.internalFeature}
               visible
-              size={100}
+              size={160}
             />
           </div>
           <p className="example-tile__label">
@@ -45,7 +45,7 @@ export function Instructions({ condition, criticalStimulusId, onContinue }: Prop
         </div>
         <div className={`example-tile ${isVigilance ? 'example-tile--nogo' : 'example-tile--go'}`}>
           <div className="stimulus-frame">
-            <StimulusView shape="circle" feature="vertical_line" visible size={100} />
+            <StimulusView shape="circle" feature="vertical_line" visible size={160} />
           </div>
           <p className="example-tile__label">
             {isVigilance ? 'Do not respond' : 'Respond to this'}
