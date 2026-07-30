@@ -159,9 +159,13 @@ export async function saveAcceptanceRun(payload: Record<string, unknown>): Promi
   await invoke('save_acceptance_run', { payload: JSON.stringify(payload) });
 }
 
-export async function getBuildIdentity(): Promise<{ git_commit: string; git_dirty: boolean }> {
+export async function getBuildIdentity(): Promise<{
+  git_commit: string;
+  git_dirty: boolean;
+  on_frozen_tag: boolean;
+}> {
   if (!isTauri()) {
-    return { git_commit: 'browser-dev', git_dirty: true };
+    return { git_commit: 'browser-dev', git_dirty: true, on_frozen_tag: false };
   }
   return invoke('get_build_identity');
 }

@@ -452,6 +452,7 @@ pub fn save_acceptance_run(state: State<AppState>, payload: String) -> Result<()
 pub struct BuildIdentityDto {
     pub git_commit: String,
     pub git_dirty: bool,
+    pub on_frozen_tag: bool,
 }
 
 #[tauri::command]
@@ -474,9 +475,19 @@ pub fn get_build_identity() -> Result<BuildIdentityDto, String> {
         .ok()
         .map(|o| !String::from_utf8_lossy(&o.stdout).trim().is_empty())
         .unwrap_or(true);
+    let on_frozen_tag = std::process::Command::new("git")
+        .args(["describe", "--exact-match", "--tags", "HEAD"])
+        .output()
+        .ok()
+        .map(|o| {
+            o.status.success()
+                && String::from_utf8_lossy(&o.stdout).trim() == "dcait-v0.1-validation"
+        })
+        .unwrap_or(false);
     Ok(BuildIdentityDto {
         git_commit: commit.clone(),
         git_dirty: dirty || commit == "unknown",
+        on_frozen_tag,
     })
 }
 

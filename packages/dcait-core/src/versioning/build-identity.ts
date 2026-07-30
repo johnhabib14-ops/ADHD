@@ -5,6 +5,8 @@ export const FROZEN_TAG = 'dcait-v0.1-validation';
 export interface BuildIdentity {
   git_commit: string;
   git_dirty: boolean;
+  /** True when HEAD exactly matches the frozen validation tag. */
+  on_frozen_tag: boolean;
   frozen_tag: string;
   assessment_version: string;
   task_version: string;
@@ -31,11 +33,13 @@ export interface FrozenManifest {
 export function createBuildIdentity(options: {
   gitCommit?: string | null;
   gitDirty?: boolean;
+  onFrozenTag?: boolean;
 }): BuildIdentity {
   const versions = getVersionManifest();
   return {
     git_commit: options.gitCommit && options.gitCommit.length > 0 ? options.gitCommit : 'unknown',
     git_dirty: options.gitDirty ?? true,
+    on_frozen_tag: options.onFrozenTag ?? false,
     frozen_tag: FROZEN_TAG,
     assessment_version: versions.assessment_version,
     task_version: versions.task_version,
@@ -92,14 +96,18 @@ export function isFormalAcceptanceAllowed(live: BuildIdentity, frozen: FrozenMan
   const reasons: string[] = [];
   if (live.git_dirty) reasons.push('Working tree is dirty or commit unknown — freeze a clean build first');
   if (live.git_commit === 'unknown') reasons.push('Git commit not recorded');
-  if (!frozen.git_commit) {
+  if (!frozen.git_commit && !live.on_frozen_tag) {
     reasons.push('Frozen build manifest has no git_commit — record freeze SHA before formal acceptance');
-  } else if (live.git_commit !== frozen.git_commit) {
+  }
+  const gitMatches =
+    live.on_frozen_tag ||
+    (!!frozen.git_commit && live.git_commit === frozen.git_commit);
+  if (!gitMatches) {
     reasons.push(
-      `Git commit ${live.git_commit.slice(0, 10)} does not match frozen ${frozen.git_commit.slice(0, 10)}`,
+      `Not on frozen validation build — checkout tag ${frozen.frozen_tag} (or matching commit ${frozen.git_commit?.slice(0, 10) ?? 'unset'})`,
     );
   }
-  const drifts = detectVersionDrift(live, frozen);
+  const drifts = detectVersionDrift(live, frozen).filter((d) => d.field !== 'git_commit');
   for (const d of drifts) {
     reasons.push(`Version drift: ${d.field} expected ${d.expected}, got ${d.actual}`);
   }

@@ -86,6 +86,7 @@ export function ManualAcceptanceDashboard({ onClose }: Props) {
         createBuildIdentity({
           gitCommit: info.git_commit,
           gitDirty: info.git_dirty,
+          onFrozenTag: info.on_frozen_tag,
         }),
       );
       const device = await api.getDeviceInformation();

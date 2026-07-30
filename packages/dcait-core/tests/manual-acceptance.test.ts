@@ -12,7 +12,7 @@ import { scoreSessionWithAudit } from '../src/scoring/session-score.js';
 
 describe('build identity and version drift', () => {
   it('blocks formal acceptance when dirty', () => {
-    const live = createBuildIdentity({ gitCommit: 'abc', gitDirty: true });
+    const live = createBuildIdentity({ gitCommit: 'abc', gitDirty: true, onFrozenTag: true });
     const frozen = {
       frozen_tag: 'dcait-v0.1-validation',
       assessment_version: 'DCAIT-1',
@@ -27,8 +27,8 @@ describe('build identity and version drift', () => {
     expect(isFormalAcceptanceAllowed(live, frozen).allowed).toBe(false);
   });
 
-  it('blocks formal acceptance when frozen git_commit is missing', () => {
-    const live = createBuildIdentity({ gitCommit: 'abc', gitDirty: false });
+  it('blocks formal acceptance when frozen git_commit is missing and not on tag', () => {
+    const live = createBuildIdentity({ gitCommit: 'abc', gitDirty: false, onFrozenTag: false });
     const frozen = {
       frozen_tag: 'dcait-v0.1-validation',
       assessment_version: 'DCAIT-1',
@@ -43,7 +43,7 @@ describe('build identity and version drift', () => {
   });
 
   it('allows formal acceptance on clean matching freeze', () => {
-    const live = createBuildIdentity({ gitCommit: 'abc123', gitDirty: false });
+    const live = createBuildIdentity({ gitCommit: 'abc123', gitDirty: false, onFrozenTag: false });
     const frozen = {
       frozen_tag: 'dcait-v0.1-validation',
       assessment_version: 'DCAIT-1',
@@ -54,6 +54,26 @@ describe('build identity and version drift', () => {
       report_version: '0.1.0',
       database_schema_version: '0.1.0',
       git_commit: 'abc123',
+    };
+    expect(isFormalAcceptanceAllowed(live, frozen).allowed).toBe(true);
+  });
+
+  it('allows formal acceptance when on frozen tag even if SHA annotation differs', () => {
+    const live = createBuildIdentity({
+      gitCommit: 'tagtip',
+      gitDirty: false,
+      onFrozenTag: true,
+    });
+    const frozen = {
+      frozen_tag: 'dcait-v0.1-validation',
+      assessment_version: 'DCAIT-1',
+      task_version: '0.1.0',
+      generator_version: '0.1.0',
+      scoring_version: '0.1.0',
+      validity_rules_version: '0.1.0',
+      report_version: '0.1.0',
+      database_schema_version: '0.1.0',
+      git_commit: 'contentsha',
     };
     expect(isFormalAcceptanceAllowed(live, frozen).allowed).toBe(true);
   });
